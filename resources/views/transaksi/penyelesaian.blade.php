@@ -6,6 +6,7 @@
 @section('name', Auth::user()->nama ?: Auth::user()->username)
 @section('initial', strtoupper(substr(Auth::user()->username, 0, 1)))
 
+@push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/utama.css') }}">
 <link rel="stylesheet" href="{{ asset('css/pengaduan.css') }}">
@@ -15,6 +16,15 @@
 <div class="master-page">
   <div class="ph"><div><h1>Penyelesaian pengaduan</h1><p>Selesaikan laporan dengan dokumentasi dan catatan hasil.</p></div></div>
   <div class="card master-data-card">
+    <form class="master-filter-form complaint-filter complaint-filter-six" method="GET" action="{{ Auth::user()->role === 'petugas' ? route('petugas.penyelesaian.index') : route('admin.transaksi.resolution') }}" data-filter-form>
+      <div class="search-field"><label class="form-label" for="resolution-search">Pencarian pengaduan</label><input id="resolution-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+      <div class="field"><label class="form-label" for="resolution-category">Filter kategori</label><select id="resolution-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="resolution-status">Filter status</label><select id="resolution-status" class="in form-select" name="status"><option value="">Semua status</option><option value="dikerjakan" @selected(request('status')==='dikerjakan')>Dikerjakan</option><option value="diproses" @selected(request('status')==='diproses')>Diproses</option><option value="selesai" @selected(request('status')==='selesai')>Selesai</option></select></div>
+      <div class="field"><label class="form-label" for="resolution-date">Tanggal pengaduan</label><input id="resolution-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+      <div class="field"><label class="form-label" for="resolution-sort">Urutkan berdasarkan</label><select id="resolution-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+      <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ Auth::user()->role === 'petugas' ? route('petugas.penyelesaian.index') : route('admin.transaksi.resolution') }}">Reset</button></div>
+    </form>
+    <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} penyelesaian</p>
     <div class="tw">
       <table>
         <thead><tr><th>Nomor</th><th>Lokasi</th><th>Petugas</th><th>Progres</th><th>Status</th><th style="width:130px"></th></tr></thead>

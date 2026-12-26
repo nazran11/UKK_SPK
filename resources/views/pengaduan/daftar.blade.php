@@ -1,16 +1,18 @@
 @extends('layouts.app')
 @section('title','Semua Pengaduan')@section('role','admin')@section('role_label','Admin')@section('crumb','Pengaduan / Semua Pengaduan')@section('name','Admin Sekolah')@section('initial','A')
 @push('styles')<link rel="stylesheet" href="{{ asset('css/utama.css') }}"><link rel="stylesheet" href="{{ asset('css/pengaduan.css') }}">@endpush
+@push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
 @section('content')
 <div class="master-page">
   <div class="ph"><div><h1>Semua pengaduan</h1><p>Daftar seluruh laporan sarana sekolah.</p></div></div>
   <div class="card master-data-card">
-    <form class="master-filter-form complaint-filter" method="GET" action="{{ route('admin.pengaduan.daftar') }}" data-filter-form>
-      <div class="search-field"><input class="in" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, siswa, judul, atau lokasi"></div>
-      <select class="in" name="status"><option value="">Semua status</option>@foreach(['baru'=>'Baru','menunggu_verifikasi'=>'Menunggu verifikasi','menunggu_penugasan'=>'Menunggu penugasan','ditugaskan'=>'Ditugaskan','dikerjakan'=>'Dikerjakan','ditolak'=>'Ditolak','selesai'=>'Selesai'] as $value=>$label)<option value="{{ $value }}" @selected(request('status')==$value)>{{ $label }}</option>@endforeach</select>
-      <select class="in" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select>
-      <input class="in" type="date" name="tanggal" value="{{ request('tanggal') }}" aria-label="Tanggal pengaduan">
-      <button class="btn out" type="button" data-master-reset="{{ route('admin.pengaduan.daftar') }}">Reset</button>
+    <form class="master-filter-form complaint-filter complaint-filter-six" method="GET" action="{{ route('admin.pengaduan.daftar') }}" data-filter-form>
+      <div class="search-field"><label class="form-label" for="complaint-search">Pencarian pengaduan</label><input id="complaint-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, siswa, judul, atau lokasi"></div>
+      <div class="field"><label class="form-label" for="complaint-category">Filter kategori</label><select id="complaint-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="complaint-status">Filter status</label><select id="complaint-status" class="in form-select" name="status"><option value="">Semua status</option>@foreach(['baru'=>'Baru','menunggu_verifikasi'=>'Menunggu verifikasi','menunggu_penugasan'=>'Menunggu penugasan','ditugaskan'=>'Ditugaskan','dikerjakan'=>'Dikerjakan','ditolak'=>'Ditolak','selesai'=>'Selesai'] as $value=>$label)<option value="{{ $value }}" @selected(request('status')==$value)>{{ $label }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="complaint-date">Tanggal pengaduan</label><input id="complaint-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+      <div class="field"><label class="form-label" for="complaint-sort">Urutkan berdasarkan</label><select id="complaint-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+      <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('admin.pengaduan.daftar') }}">Reset</button></div>
     </form>
     <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} pengaduan</p>
     <div class="tw"><table><thead><tr><th>Nomor</th><th>Siswa</th><th>Lokasi</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th>Petugas</th><th style="width:116px"></th></tr></thead><tbody>

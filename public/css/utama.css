@@ -54,6 +54,18 @@
   gap: 10px;
   margin-bottom: 14px;
 }
+.master-filter-form.master-filter-four {
+  grid-template-columns: minmax(220px, 1.35fr) repeat(2, minmax(150px, 180px)) 90px;
+}
+.master-filter-form.master-filter-five {
+  grid-template-columns: minmax(220px, 1.35fr) repeat(3, minmax(150px, 180px)) 90px;
+}
+.master-filter-form.master-filter-eight {
+  grid-template-columns: minmax(220px, 1.35fr) repeat(5, minmax(110px, 140px)) 90px;
+}
+.master-filter-form.student-filter-form {
+  grid-template-columns: minmax(220px, 1.35fr) repeat(2, minmax(150px, 180px)) 90px;
+}
 .master-filter-form > .search-field,
 .master-filter-form > .field {
   min-width: 0;
@@ -209,6 +221,12 @@
   .master-filter-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .master-filter-form.student-filter-form,
+  .master-filter-form.master-filter-four,
+  .master-filter-form.master-filter-five,
+  .master-filter-form.master-filter-eight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .master-filter-form .search-field {
     grid-column: 1 / -1;
   }
@@ -222,6 +240,10 @@
 
 @media (max-width: 560px) {
   .master-filter-form,
+  .master-filter-form.student-filter-form,
+  .master-filter-form.master-filter-four,
+  .master-filter-form.master-filter-five,
+  .master-filter-form.master-filter-eight,
   .master-detail-grid,
   .master-form-grid {
     grid-template-columns: 1fr;

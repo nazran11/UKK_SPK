@@ -5,7 +5,7 @@
 @section('content')
 <div class="master-page"><div class="ph"><div><h1>Data lokasi</h1><p>Kelola gedung, lantai, ruangan, dan area sekolah.</p></div><button class="btn btn-primary" type="button" data-open="m-lokasi-add"><svg class="i"><use href="#i-plus"/></svg>Tambah lokasi</button></div>
 <div class="card master-data-card">
-<form class="master-filter-form" method="GET" action="{{ route('admin.lokasi.index') }}" data-filter-form data-live-table-form data-live-results="[data-location-results]">
+<form class="master-filter-form master-filter-five" method="GET" action="{{ route('admin.lokasi.index') }}" data-filter-form data-live-table-form data-live-results="[data-location-results]">
 <div class="search-field"><label class="form-label" for="lokasi-search">Pencarian lokasi</label><input id="lokasi-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari kode atau nama lokasi"></div>
 <div class="field"><label class="form-label" for="lokasi-jenis">Filter berdasarkan jenis lokasi</label><select id="lokasi-jenis" class="in form-select" name="jenis"><option value="">Semua jenis lokasi</option>@foreach($jenisLokasi as $jenis)<option value="{{ $jenis }}" @selected(request('jenis')==$jenis)>{{ $jenis }}</option>@endforeach</select></div>
 <div class="field"><label class="form-label" for="lokasi-status">Filter berdasarkan status</label><select id="lokasi-status" class="in form-select" name="status"><option value="">Semua status</option><option value="aktif" @selected(request('status')==='aktif')>Aktif</option><option value="nonaktif" @selected(request('status')==='nonaktif')>Nonaktif</option></select></div>

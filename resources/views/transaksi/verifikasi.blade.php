@@ -17,6 +17,15 @@
             </div>
         </div>
         <div class="card master-data-card">
+            @push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
+            <form class="master-filter-form complaint-filter complaint-filter-five" method="GET" action="{{ route('admin.transaksi.verify') }}" data-filter-form>
+                <div class="search-field"><label class="form-label" for="verify-search">Pencarian pengaduan</label><input id="verify-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+                <div class="field"><label class="form-label" for="verify-category">Filter kategori</label><select id="verify-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+                <div class="field"><label class="form-label" for="verify-date">Tanggal pengaduan</label><input id="verify-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+                <div class="field"><label class="form-label" for="verify-sort">Urutkan berdasarkan</label><select id="verify-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+                <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('admin.transaksi.verify') }}">Reset</button></div>
+            </form>
+            <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} verifikasi</p>
             <div class="tw">
                 <table>
                     <thead>

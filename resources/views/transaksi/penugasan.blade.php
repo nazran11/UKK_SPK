@@ -6,6 +6,7 @@
 @section('name','Admin Sekolah')
 @section('initial','A')
 
+@push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/utama.css') }}">
 <link rel="stylesheet" href="{{ asset('css/pengaduan.css') }}">
@@ -15,6 +16,16 @@
 <div class="master-page">
   <div class="ph"><div><h1>Penugasan pengaduan</h1><p>Tetapkan petugas untuk pengaduan yang sudah diterima.</p></div></div>
   <div class="card master-data-card">
+    <form class="master-filter-form complaint-filter complaint-filter-seven" method="GET" action="{{ route('admin.transaksi.assignment') }}" data-filter-form>
+      <div class="search-field"><label class="form-label" for="assignment-search">Pencarian pengaduan</label><input id="assignment-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+      <div class="field"><label class="form-label" for="assignment-category">Filter kategori</label><select id="assignment-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="assignment-status">Filter status</label><select id="assignment-status" class="in form-select" name="status"><option value="">Semua status</option><option value="menunggu_penugasan" @selected(request('status')==='menunggu_penugasan')>Menunggu penugasan</option><option value="ditugaskan" @selected(request('status')==='ditugaskan')>Ditugaskan</option></select></div>
+      <div class="field"><label class="form-label" for="assignment-officer">Filter petugas</label><select id="assignment-officer" class="in form-select" name="petugas"><option value="">Semua petugas</option>@foreach($petugas as $officer)<option value="{{ $officer->idpetugas }}" @selected(request('petugas')==$officer->idpetugas)>{{ $officer->nama }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="assignment-date">Tanggal</label><input id="assignment-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+      <div class="field"><label class="form-label" for="assignment-sort">Urutkan berdasarkan</label><select id="assignment-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+      <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('admin.transaksi.assignment') }}">Reset</button></div>
+    </form>
+    <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} penugasan</p>
     <div class="tw"><table>
       <thead><tr><th>Nomor</th><th>Pengaduan</th><th>Lokasi</th><th>Status</th><th>Petugas saat ini</th><th style="width:70px"></th></tr></thead>
       <tbody>

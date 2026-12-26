@@ -18,7 +18,7 @@ Master / Kategori Sarana'); ?><?php $__env->startSection('name', 'Admin Sekolah'
                 </svg>Tambah kategori</button>
         </div>
         <div class="card master-data-card">
-            <form class="master-filter-form" method="GET" action="<?php echo e(route('admin.kategori-sarana.index')); ?>"
+            <form class="master-filter-form master-filter-four" method="GET" action="<?php echo e(route('admin.kategori-sarana.index')); ?>"
                 data-filter-form data-live-table-form data-live-results="[data-category-results]">
                 <div class="search-field"><label class="form-label" for="kategori-search">Pencarian kategori</label><input id="kategori-search" class="in form-control" type="search" name="q"
                         value="<?php echo e(request('q')); ?>" placeholder="Cari kode atau nama kategori"></div><div class="field"><label class="form-label" for="kategori-status">Filter berdasarkan status</label><select

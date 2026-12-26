@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Pengaduan Selesai')@section('role', 'admin')@section('role_label', 'Admin')@section('crumb',
 'Pengaduan / Selesai')@section('name', 'Admin Sekolah')@section('initial', 'A')
+@push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/utama.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pengaduan.css') }}">
@@ -14,6 +15,14 @@
             </div>
         </div>
         <div class="card master-data-card">
+            <form class="master-filter-form complaint-filter complaint-filter-five" method="GET" action="{{ route('admin.pengaduan.selesai') }}" data-filter-form>
+                <div class="search-field"><label class="form-label" for="completed-search">Pencarian pengaduan</label><input id="completed-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+                <div class="field"><label class="form-label" for="completed-category">Filter kategori</label><select id="completed-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+                <div class="field"><label class="form-label" for="completed-date">Tanggal pengaduan</label><input id="completed-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+                <div class="field"><label class="form-label" for="completed-sort">Urutkan berdasarkan</label><select id="completed-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+                <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('admin.pengaduan.selesai') }}">Reset</button></div>
+            </form>
+            <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} pengaduan selesai</p>
             <div class="tw">
                 <table>
                     <thead>

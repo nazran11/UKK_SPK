@@ -18,13 +18,26 @@ class TransactionController extends Controller
 {
     public function verify(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $reports = InputAspirasi::with(['siswa', 'kategori', 'aspirasi'])
             ->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['baru', 'menunggu_verifikasi']))
-            ->latest()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $keyword = trim($request->q);
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                        ->orWhere('Lokasi', 'like', "%{$keyword}%")
+                        ->orWhere('judul', 'like', "%{$keyword}%")
+                        ->orWhereHas('siswa', fn ($student) => $student->where('nama', 'like', "%{$keyword}%"));
+                });
+            })
+            ->when($request->filled('kategori'), fn ($query) => $query->where('id_Kategori', $request->kategori))
+            ->when($request->filled('tanggal'), fn ($query) => $query->whereDate('created_at', $request->tanggal))
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(10)
             ->withQueryString();
+        $categories = \App\Models\Kategori::where('status', 'aktif')->orderBy('ket_kategori')->get();
 
-        return view('transaksi.verifikasi', compact('reports'));
+        return view('transaksi.verifikasi', compact('reports', 'categories'));
     }
 
     public function accept(Request $request, InputAspirasi $pengaduan)
@@ -74,14 +87,29 @@ class TransactionController extends Controller
 
     public function assignment(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $reports = InputAspirasi::with(['siswa', 'kategori', 'aspirasi.petugas'])
             ->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['menunggu_penugasan', 'ditugaskan']))
-            ->latest()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $keyword = trim($request->q);
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                        ->orWhere('Lokasi', 'like', "%{$keyword}%")
+                        ->orWhere('judul', 'like', "%{$keyword}%")
+                        ->orWhereHas('siswa', fn ($student) => $student->where('nama', 'like', "%{$keyword}%"));
+                });
+            })
+            ->when($request->filled('kategori'), fn ($query) => $query->where('id_Kategori', $request->kategori))
+            ->when($request->filled('status'), fn ($query) => $query->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('status', $request->status)))
+            ->when($request->filled('petugas'), fn ($query) => $query->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('idpetugas', $request->petugas)))
+            ->when($request->filled('tanggal'), fn ($query) => $query->whereDate('created_at', $request->tanggal))
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(10)
             ->withQueryString();
         $petugas = Petugas::with('user')->where('status', 'aktif')->orderBy('nama')->get();
+        $categories = \App\Models\Kategori::where('status', 'aktif')->orderBy('ket_kategori')->get();
 
-        return view('transaksi.penugasan', compact('reports', 'petugas'));
+        return view('transaksi.penugasan', compact('reports', 'petugas', 'categories'));
     }
 
     public function assign(Request $request, InputAspirasi $pengaduan)
@@ -123,6 +151,7 @@ class TransactionController extends Controller
 
     public function handling(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $query = InputAspirasi::with(['siswa', 'kategori', 'aspirasi.petugas'])
             ->whereHas('aspirasi', function ($q) use ($request) {
                 $q->whereIn('status', ['ditugaskan', 'diproses', 'dikerjakan']);
@@ -132,8 +161,23 @@ class TransactionController extends Controller
                 }
             });
 
-        $reports = $query->latest()->paginate(10)->withQueryString();
-        return view('transaksi.penanganan', compact('reports'));
+        $query->when($request->filled('q'), function ($searchQuery) use ($request) {
+            $keyword = trim($request->q);
+            $searchQuery->where(function ($search) use ($keyword) {
+                $search->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                    ->orWhere('Lokasi', 'like', "%{$keyword}%")
+                    ->orWhere('judul', 'like', "%{$keyword}%")
+                    ->orWhereHas('siswa', fn ($student) => $student->where('nama', 'like', "%{$keyword}%"));
+            });
+        })
+        ->when($request->filled('kategori'), fn ($searchQuery) => $searchQuery->where('id_Kategori', $request->kategori))
+        ->when($request->filled('status'), fn ($searchQuery) => $searchQuery->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('status', $request->status)))
+        ->when($request->filled('tanggal'), fn ($searchQuery) => $searchQuery->whereDate('created_at', $request->tanggal))
+        ->when($request->sort === 'oldest', fn ($searchQuery) => $searchQuery->oldest(), fn ($searchQuery) => $searchQuery->latest());
+
+        $reports = $query->paginate(10)->withQueryString();
+        $categories = \App\Models\Kategori::where('status', 'aktif')->orderBy('ket_kategori')->get();
+        return view('transaksi.penanganan', compact('reports', 'categories'));
     }
 
     public function progress(Request $request, InputAspirasi $pengaduan)
@@ -206,6 +250,7 @@ class TransactionController extends Controller
 
     public function resolution(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $query = InputAspirasi::with(['siswa', 'kategori', 'aspirasi.petugas'])
             ->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['dikerjakan', 'diproses', 'selesai']))
             ->latest();
@@ -215,8 +260,23 @@ class TransactionController extends Controller
             $query->whereHas('aspirasi', fn ($q) => $q->where('idpetugas', $petugas?->idpetugas));
         }
 
+        $query->when($request->filled('q'), function ($searchQuery) use ($request) {
+            $keyword = trim($request->q);
+            $searchQuery->where(function ($search) use ($keyword) {
+                $search->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                    ->orWhere('Lokasi', 'like', "%{$keyword}%")
+                    ->orWhere('judul', 'like', "%{$keyword}%")
+                    ->orWhereHas('siswa', fn ($student) => $student->where('nama', 'like', "%{$keyword}%"));
+            });
+        })
+        ->when($request->filled('kategori'), fn ($searchQuery) => $searchQuery->where('id_Kategori', $request->kategori))
+        ->when($request->filled('status'), fn ($searchQuery) => $searchQuery->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('status', $request->status)))
+        ->when($request->filled('tanggal'), fn ($searchQuery) => $searchQuery->whereDate('created_at', $request->tanggal))
+        ->when($request->sort === 'oldest', fn ($searchQuery) => $searchQuery->oldest(), fn ($searchQuery) => $searchQuery->latest());
+
         $reports = $query->paginate(10)->withQueryString();
-        return view('transaksi.penyelesaian', compact('reports'));
+        $categories = \App\Models\Kategori::where('status', 'aktif')->orderBy('ket_kategori')->get();
+        return view('transaksi.penyelesaian', compact('reports', 'categories'));
     }
 
     public function complete(Request $request, InputAspirasi $pengaduan)

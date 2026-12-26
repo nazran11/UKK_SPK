@@ -6,6 +6,7 @@
 <?php $__env->startSection('name', Auth::user()->nama ?: Auth::user()->username); ?>
 <?php $__env->startSection('initial', strtoupper(substr(Auth::user()->username, 0, 1))); ?>
 
+<?php $__env->startPush('scripts'); ?><script src="<?php echo e(asset('js/utama.js')); ?>" defer></script><?php $__env->stopPush(); ?>
 <?php $__env->startPush('styles'); ?>
 <link rel="stylesheet" href="<?php echo e(asset('css/utama.css')); ?>">
 <link rel="stylesheet" href="<?php echo e(asset('css/pengaduan.css')); ?>">
@@ -15,6 +16,15 @@
 <div class="master-page">
   <div class="ph"><div><h1>Penanganan pengaduan</h1><p>Perbarui progres dan dokumentasi penanganan.</p></div></div>
   <div class="card master-data-card">
+    <form class="master-filter-form complaint-filter complaint-filter-six" method="GET" action="<?php echo e(Auth::user()->role === 'petugas' ? route('petugas.pengaduan.daftar') : route('admin.transaksi.handling')); ?>" data-filter-form>
+      <div class="search-field"><label class="form-label" for="handling-search">Pencarian pengaduan</label><input id="handling-search" class="in form-control" type="search" name="q" value="<?php echo e(request('q')); ?>" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+      <div class="field"><label class="form-label" for="handling-category">Filter kategori</label><select id="handling-category" class="in form-select" name="kategori"><option value="">Semua kategori</option><?php $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($category->idkategori); ?>" <?php if(request('kategori')==$category->idkategori): echo 'selected'; endif; ?>><?php echo e($category->ket_kategori); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+      <div class="field"><label class="form-label" for="handling-status">Filter status</label><select id="handling-status" class="in form-select" name="status"><option value="">Semua status</option><option value="ditugaskan" <?php if(request('status')==='ditugaskan'): echo 'selected'; endif; ?>>Ditugaskan</option><option value="diproses" <?php if(request('status')==='diproses'): echo 'selected'; endif; ?>>Diproses</option><option value="dikerjakan" <?php if(request('status')==='dikerjakan'): echo 'selected'; endif; ?>>Dikerjakan</option></select></div>
+      <div class="field"><label class="form-label" for="handling-date">Tanggal pengaduan</label><input id="handling-date" class="in form-control" type="date" name="tanggal" value="<?php echo e(request('tanggal')); ?>"></div>
+      <div class="field"><label class="form-label" for="handling-sort">Urutkan berdasarkan</label><select id="handling-sort" class="in form-select" name="sort"><option value="latest" <?php if(request('sort','latest')==='latest'): echo 'selected'; endif; ?>>Terbaru</option><option value="oldest" <?php if(request('sort')==='oldest'): echo 'selected'; endif; ?>>Terlama</option></select></div>
+      <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="<?php echo e(Auth::user()->role === 'petugas' ? route('petugas.pengaduan.daftar') : route('admin.transaksi.handling')); ?>">Reset</button></div>
+    </form>
+    <p class="master-filter-summary">Menampilkan <?php echo e($reports->count()); ?> dari <?php echo e($reports->total()); ?> penanganan</p>
     <div class="tw">
       <table>
         <thead><tr><th>Nomor</th><th>Siswa</th><th>Lokasi</th><th>Petugas</th><th>Progres</th><th>Status</th><th style="width:130px"></th></tr></thead>

@@ -1,1 +1,262 @@
-.role-page .ph{align-items:flex-start}.role-filter{grid-template-columns:minmax(220px,1fr) 180px auto}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.report-card{min-width:0;padding:16px;border:1px solid var(--color-border);border-radius:8px;background:#fff}.report-card-head,.report-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.report-card-head small{color:var(--color-muted)}.report-card h2{margin:14px 0 6px;font-size:16px}.report-card p{min-height:38px;margin:0;color:var(--color-muted);font-size:13px}.report-card-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)}.report-card-foot b{font-size:12px}.role-empty{grid-column:1/-1}.role-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}.role-info-card,.role-timeline-card{padding:18px}.role-info-card h2,.role-timeline-card h2{margin:0 0 14px;font-size:15px}.role-info-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.role-info-card dl div{min-width:0;padding:10px;border:1px solid var(--color-border);border-radius:6px;background:#fffaf6}.role-info-card dt{color:var(--color-muted);font-size:10px;font-weight:800;text-transform:uppercase}.role-info-card dd{margin:4px 0 0;font-weight:750;overflow-wrap:anywhere}.role-description{line-height:1.7}.role-proof img,.role-proof-grid img{width:100%;max-height:260px;object-fit:cover;border-radius:6px}.role-proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.role-timeline{display:grid;gap:0}.role-timeline article{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:0 0 16px}.role-timeline article:not(:last-child)::before{content:'';position:absolute;left:6px;top:13px;bottom:-2px;width:1px;background:var(--color-border)}.role-timeline-dot{position:relative;z-index:1;width:13px;height:13px;margin-top:3px;border:3px solid #fff;border-radius:50%;background:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}.role-timeline article b,.role-timeline article small{display:block}.role-timeline article small{margin-top:3px;color:var(--color-muted)}.role-timeline article p{margin:7px 0 0;line-height:1.6}.role-progress{margin-bottom:12px}.role-progress span{display:block;margin-bottom:6px;font-size:12px;font-weight:800}.role-progress div{height:8px;border-radius:999px;background:var(--color-border);overflow:hidden}.role-progress i{display:block;height:100%;background:var(--color-primary);border-radius:999px}.role-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.role-history-card{padding:18px}@media(max-width:899px){.role-filter{grid-template-columns:1fr}.role-detail-grid{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr}}@media(max-width:560px){.role-info-card dl,.role-proof-grid{grid-template-columns:1fr}.role-actions{display:grid}.role-actions .btn{width:100%}}
+.role-page .ph {
+    align-items: flex-start;
+}
+.role-filter {
+    grid-template-columns: minmax(220px, 1fr) repeat(
+            4,
+            minmax(150px, 170px)
+        ) 90px;
+}
+.role-filter.student-history-filter {
+    grid-template-columns: minmax(220px, 1fr) repeat(
+            4,
+            minmax(110px, 150px)
+        ) 90px;
+}
+.role-filter .field,
+.role-filter .search-field {
+    min-width: 0;
+}
+.role-filter .master-filter-reset {
+    align-items: flex-end;
+}
+.role-filter .master-filter-reset .btn {
+    width: 90px;
+}
+@media (max-width: 899px) {
+    .role-filter,
+    .role-filter.student-history-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .role-filter .search-field {
+        grid-column: 1 / -1;
+    }
+    .report-grid,
+    .role-detail-grid,
+    .role-info-card dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    .role-filter,
+    .role-filter.student-history-filter,
+    .report-grid,
+    .role-detail-grid,
+    .role-info-card dl,
+    .role-proof-grid {
+        grid-template-columns: 1fr;
+    }
+    .role-filter .search-field {
+        grid-column: auto;
+    }
+    .role-filter .master-filter-reset .btn {
+        width: 100%;
+    }
+}
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.report-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: #fff;
+}
+.report-card-head,
+.report-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.report-card-head small {
+    color: var(--color-muted);
+}
+.report-card h2 {
+    margin: 14px 0 6px;
+    font-size: 16px;
+}
+.report-card p {
+    min-height: 38px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+.report-card-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+.report-card-foot b {
+    font-size: 12px;
+}
+.role-empty {
+    grid-column: 1/-1;
+}
+.role-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.role-info-card,
+.role-timeline-card {
+    padding: 18px;
+}
+.role-info-card h2,
+.role-timeline-card h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+}
+.role-info-card dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+.role-info-card dl div {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: #fffaf6;
+}
+.role-info-card dt {
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.role-info-card dd {
+    margin: 4px 0 0;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.role-description {
+    line-height: 1.7;
+}
+.role-proof img,
+.role-proof-grid img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.role-proof-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.role-timeline {
+    display: grid;
+    gap: 0;
+}
+.role-timeline article {
+    position: relative;
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 0 16px;
+}
+.role-timeline article:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 13px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--color-border);
+}
+.role-timeline-dot {
+    position: relative;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
+    margin-top: 3px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+}
+.role-timeline article b,
+.role-timeline article small {
+    display: block;
+}
+.role-timeline article small {
+    margin-top: 3px;
+    color: var(--color-muted);
+}
+.role-timeline article p {
+    margin: 7px 0 0;
+    line-height: 1.6;
+}
+.role-progress {
+    margin-bottom: 12px;
+}
+.role-progress span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.role-progress div {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+.role-progress i {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: 999px;
+}
+.role-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+.role-history-card {
+    padding: 18px;
+}
+@media (max-width: 899px) {
+    .role-filter,
+    .role-filter.student-history-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .role-filter .search-field {
+        grid-column: 1 / -1;
+    }
+    .role-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 560px) {
+    .role-filter,
+    .role-filter.student-history-filter {
+        grid-template-columns: 1fr;
+    }
+    .role-filter .search-field {
+        grid-column: auto;
+    }
+    .role-filter .master-filter-reset .btn {
+        width: 100%;
+    }
+    .role-info-card dl,
+    .role-proof-grid {
+        grid-template-columns: 1fr;
+    }
+    .role-actions {
+        display: grid;
+    }
+    .role-actions .btn {
+        width: 100%;
+    }
+}

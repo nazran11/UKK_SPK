@@ -9,6 +9,7 @@ use App\Models\LampiranPengaduan;
 use App\Models\Lokasi;
 use App\Models\Sarana;
 use App\Models\PengaduanStatusHistory;
+use App\Models\Petugas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -38,36 +39,56 @@ class ComplaintController extends Controller
 
     public function incoming(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $reports = $this->queryReports($request)->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['baru', 'menunggu_verifikasi']))->paginate(10)->withQueryString();
-        return view('pengaduan.masuk', compact('reports'));
+        $categories = Kategori::orderBy('ket_kategori')->get();
+        return view('pengaduan.masuk', compact('reports', 'categories'));
     }
 
     public function processing(Request $request)
     {
-        $reports = $this->queryReports($request)->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['ditugaskan', 'diproses', 'dikerjakan']))->paginate(10)->withQueryString();
-        return view('pengaduan.diproses', compact('reports'));
+        $request->validate(['tanggal' => ['nullable', 'date']]);
+        $reports = $this->queryReports($request)->whereHas('aspirasi', fn ($q) => $q->whereIn('status', ['ditugaskan', 'diproses', 'dikerjakan']))->when($request->filled('petugas'), fn ($query) => $query->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('idpetugas', $request->petugas)))->paginate(10)->withQueryString();
+        $categories = Kategori::orderBy('ket_kategori')->get();
+        $petugas = Petugas::with('user')->where('status', 'aktif')->orderBy('nama')->get();
+        return view('pengaduan.diproses', compact('reports', 'categories', 'petugas'));
     }
 
     public function completed(Request $request)
     {
+        $request->validate(['tanggal' => ['nullable', 'date']]);
         $reports = $this->queryReports($request)->whereHas('aspirasi', fn ($q) => $q->where('status', 'selesai'))->paginate(10)->withQueryString();
-        return view('pengaduan.selesai', compact('reports'));
+        $categories = Kategori::orderBy('ket_kategori')->get();
+        return view('pengaduan.selesai', compact('reports', 'categories'));
     }
 
     public function history(Request $request)
     {
-        $history = PengaduanStatusHistory::with(['report.siswa', 'report.aspirasi', 'user'])
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+        ]);
+        $history = PengaduanStatusHistory::with(['report.siswa', 'report.aspirasi', 'report.kategori', 'user'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $keyword = trim($request->q);
-                $query->where('aktivitas', 'like', "%{$keyword}%")
-                    ->orWhere('keterangan', 'like', "%{$keyword}%")
-                    ->orWhereHas('report', fn ($report) => $report->where('nomor_pengaduan', 'like', "%{$keyword}%"));
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('aktivitas', 'like', "%{$keyword}%")
+                        ->orWhere('keterangan', 'like', "%{$keyword}%")
+                        ->orWhereHas('report', fn ($report) => $report->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                            ->orWhere('judul', 'like', "%{$keyword}%")
+                            ->orWhereHas('siswa', fn ($student) => $student->where('nama', 'like', "%{$keyword}%")));
+                });
             })
-            ->latest()
+            ->when($request->filled('status'), fn ($query) => $query->where('status_sesudah', $request->status))
+            ->when($request->filled('kategori'), fn ($query) => $query->whereHas('report', fn ($report) => $report->where('id_Kategori', $request->kategori)))
+            ->when($request->filled('tanggal_mulai'), fn ($query) => $query->whereDate('created_at', '>=', $request->tanggal_mulai))
+            ->when($request->filled('tanggal_selesai'), fn ($query) => $query->whereDate('created_at', '<=', $request->tanggal_selesai))
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(15)
             ->withQueryString();
+        $categories = Kategori::orderBy('ket_kategori')->get();
 
-        return view('pengaduan.riwayat', compact('history'));
+        return view('pengaduan.riwayat', compact('history', 'categories'));
     }
 
     public function studentIndex(Request $request)
@@ -86,11 +107,14 @@ class ComplaintController extends Controller
                 });
             })
             ->when($request->filled('status'), fn ($query) => $query->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('status', $request->status)))
-            ->latest()
+            ->when($request->filled('kategori'), fn ($query) => $query->where('id_Kategori', $request->kategori))
+            ->when($request->filled('tanggal'), fn ($query) => $query->whereDate('created_at', $request->tanggal))
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(10)
             ->withQueryString();
+        $categories = Kategori::where('status', 'aktif')->orderBy('ket_kategori')->get();
 
-        return view('siswa.daftar-pengaduan', compact('reports'));
+        return view('siswa.daftar-pengaduan', compact('reports', 'categories'));
     }
 
     public function studentShow(InputAspirasi $pengaduan)
@@ -104,12 +128,28 @@ class ComplaintController extends Controller
 
     public function studentHistory(Request $request)
     {
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+        ]);
         $siswa = Auth::user()->siswa;
         abort_if(!$siswa, 403, 'Akun ini belum terhubung dengan data siswa.');
 
-        $history = PengaduanStatusHistory::with(['report.aspirasi', 'user'])
+        $history = PengaduanStatusHistory::with(['report.aspirasi', 'report.kategori', 'user'])
             ->whereHas('report', fn ($report) => $report->where('nis', $siswa->nis))
-            ->latest()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $keyword = trim($request->q);
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('aktivitas', 'like', "%{$keyword}%")
+                        ->orWhere('keterangan', 'like', "%{$keyword}%")
+                        ->orWhereHas('report', fn ($report) => $report->where('nomor_pengaduan', 'like', "%{$keyword}%")
+                            ->orWhere('judul', 'like', "%{$keyword}%"));
+                });
+            })
+            ->when($request->filled('status'), fn ($query) => $query->where('status_sesudah', $request->status))
+            ->when($request->filled('tanggal_mulai'), fn ($query) => $query->whereDate('created_at', '>=', $request->tanggal_mulai))
+            ->when($request->filled('tanggal_selesai'), fn ($query) => $query->whereDate('created_at', '<=', $request->tanggal_selesai))
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest())
             ->paginate(15)
             ->withQueryString();
 
@@ -221,6 +261,6 @@ class ComplaintController extends Controller
             ->when($request->filled('status'), fn ($query) => $query->whereHas('aspirasi', fn ($aspirasi) => $aspirasi->where('status', $request->status)))
             ->when($request->filled('kategori'), fn ($query) => $query->where('id_Kategori', $request->kategori))
             ->when($request->filled('tanggal'), fn ($query) => $query->whereDate('created_at', $request->tanggal))
-            ->latest();
+            ->when($request->sort === 'oldest', fn ($query) => $query->oldest(), fn ($query) => $query->latest());
     }
 }

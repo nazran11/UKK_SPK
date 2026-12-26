@@ -17,6 +17,15 @@
             </div>
         </div>
         <div class="card master-data-card">
+            <?php $__env->startPush('scripts'); ?><script src="<?php echo e(asset('js/utama.js')); ?>" defer></script><?php $__env->stopPush(); ?>
+            <form class="master-filter-form complaint-filter complaint-filter-five" method="GET" action="<?php echo e(route('admin.transaksi.verify')); ?>" data-filter-form>
+                <div class="search-field"><label class="form-label" for="verify-search">Pencarian pengaduan</label><input id="verify-search" class="in form-control" type="search" name="q" value="<?php echo e(request('q')); ?>" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+                <div class="field"><label class="form-label" for="verify-category">Filter kategori</label><select id="verify-category" class="in form-select" name="kategori"><option value="">Semua kategori</option><?php $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($category->idkategori); ?>" <?php if(request('kategori')==$category->idkategori): echo 'selected'; endif; ?>><?php echo e($category->ket_kategori); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+                <div class="field"><label class="form-label" for="verify-date">Tanggal pengaduan</label><input id="verify-date" class="in form-control" type="date" name="tanggal" value="<?php echo e(request('tanggal')); ?>"></div>
+                <div class="field"><label class="form-label" for="verify-sort">Urutkan berdasarkan</label><select id="verify-sort" class="in form-select" name="sort"><option value="latest" <?php if(request('sort','latest')==='latest'): echo 'selected'; endif; ?>>Terbaru</option><option value="oldest" <?php if(request('sort')==='oldest'): echo 'selected'; endif; ?>>Terlama</option></select></div>
+                <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="<?php echo e(route('admin.transaksi.verify')); ?>">Reset</button></div>
+            </form>
+            <p class="master-filter-summary">Menampilkan <?php echo e($reports->count()); ?> dari <?php echo e($reports->total()); ?> verifikasi</p>
             <div class="tw">
                 <table>
                     <thead>

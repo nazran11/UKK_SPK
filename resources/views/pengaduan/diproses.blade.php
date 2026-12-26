@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Pengaduan Diproses')@section('role', 'admin')@section('role_label', 'Admin')@section('crumb',
 'Pengaduan / Diproses')@section('name', 'Admin Sekolah')@section('initial', 'A')
+@push('scripts')<script src="{{ asset('js/utama.js') }}" defer></script>@endpush
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/utama.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pengaduan.css') }}">
@@ -14,6 +15,15 @@
             </div>
         </div>
         <div class="card master-data-card">
+            <form class="master-filter-form complaint-filter complaint-filter-six" method="GET" action="{{ route('admin.pengaduan.diproses') }}" data-filter-form>
+                <div class="search-field"><label class="form-label" for="processing-search">Pencarian pengaduan</label><input id="processing-search" class="in form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nomor, pelapor, judul, atau lokasi"></div>
+                <div class="field"><label class="form-label" for="processing-category">Filter kategori</label><select id="processing-category" class="in form-select" name="kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category->idkategori }}" @selected(request('kategori')==$category->idkategori)>{{ $category->ket_kategori }}</option>@endforeach</select></div>
+                <div class="field"><label class="form-label" for="processing-officer">Filter petugas</label><select id="processing-officer" class="in form-select" name="petugas"><option value="">Semua petugas</option>@foreach($petugas as $officer)<option value="{{ $officer->idpetugas }}" @selected(request('petugas')==$officer->idpetugas)>{{ $officer->nama }}</option>@endforeach</select></div>
+                <div class="field"><label class="form-label" for="processing-date">Tanggal pengaduan</label><input id="processing-date" class="in form-control" type="date" name="tanggal" value="{{ request('tanggal') }}"></div>
+                <div class="field"><label class="form-label" for="processing-sort">Urutkan berdasarkan</label><select id="processing-sort" class="in form-select" name="sort"><option value="latest" @selected(request('sort','latest')==='latest')>Terbaru</option><option value="oldest" @selected(request('sort')==='oldest')>Terlama</option></select></div>
+                <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('admin.pengaduan.diproses') }}">Reset</button></div>
+            </form>
+            <p class="master-filter-summary">Menampilkan {{ $reports->count() }} dari {{ $reports->total() }} pengaduan diproses</p>
             <div class="tw">
                 <table>
                     <thead>
