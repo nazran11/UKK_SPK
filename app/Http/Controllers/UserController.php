@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\LogHelper;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -32,6 +34,22 @@ class UserController extends Controller
         };
 
         $users = $users->paginate(10)->withQueryString();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html' => view('admin.data.partials.data-pengguna-table', compact('users'))->render(),
+                'summary' => 'Menampilkan ' . ($users->firstItem() ?: 0) . ' sampai ' . ($users->lastItem() ?: 0) . ' dari ' . $users->total() . ' pengguna',
+                'total' => $users->total(),
+                'stats' => [
+                    'total' => User::count(),
+                    'aktif' => User::where('status', 'aktif')->count(),
+                    'admin_petugas' => User::whereIn('role', ['admin', 'petugas'])->count(),
+                    'admin' => User::where('role', 'admin')->count(),
+                    'petugas' => User::where('role', 'petugas')->count(),
+                    'siswa' => User::where('role', 'siswa')->count(),
+                ],
+            ]);
+        }
 
         $stats = [
             'total' => User::count(),
@@ -91,6 +109,65 @@ class UserController extends Controller
 
         return redirect()->route('admin.data-pengguna.index')
             ->with('success', 'Pengguna berhasil diperbarui.');
+    }
+
+    public function toggleStatus(Request $request, User $pengguna)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', Rule::in(['aktif', 'nonaktif'])],
+        ]);
+
+        if (Auth::id() === $pengguna->id_user && $data['status'] === 'nonaktif') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Akun yang sedang digunakan tidak dapat dinonaktifkan.',
+            ], 422);
+        }
+
+        $blockedMessage = null;
+        DB::transaction(function () use ($pengguna, $data, &$blockedMessage) {
+            $user = User::where('id_user', $pengguna->id_user)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($user->role === 'admin' && $data['status'] === 'nonaktif' && $user->status === 'aktif') {
+                $activeAdmins = User::where('role', 'admin')
+                    ->where('status', 'aktif')
+                    ->orderBy('id_user')
+                    ->lockForUpdate()
+                    ->get(['id_user']);
+
+                if ($activeAdmins->count() <= 1) {
+                    $blockedMessage = 'Admin aktif terakhir tidak dapat dinonaktifkan.';
+                    return;
+                }
+            }
+
+            $user->update(['status' => $data['status']]);
+            $pengguna->refresh();
+            $label = $data['status'] === 'aktif' ? 'mengaktifkan' : 'menonaktifkan';
+            LogHelper::record('Admin ' . $label . ' akun pengguna ' . $user->username . '.');
+        });
+
+        if ($blockedMessage) {
+            return response()->json(['ok' => false, 'message' => $blockedMessage], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'status' => $pengguna->status,
+            'message' => $pengguna->status === 'aktif'
+                ? 'Akun pengguna berhasil diaktifkan.'
+                : 'Akun pengguna berhasil dinonaktifkan.',
+            'stats' => [
+                'total' => User::count(),
+                'aktif' => User::where('status', 'aktif')->count(),
+                'admin_petugas' => User::whereIn('role', ['admin', 'petugas'])->count(),
+                'admin' => User::where('role', 'admin')->count(),
+                'petugas' => User::where('role', 'petugas')->count(),
+                'siswa' => User::where('role', 'siswa')->count(),
+            ],
+        ]);
     }
 
     public function destroy(User $pengguna)

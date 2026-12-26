@@ -177,6 +177,45 @@
         }, 4200);
     });
 
+    window.closeBootstrapModal = function (modal) {
+        if (!modal) return;
+        var instance = typeof window.bootstrap !== 'undefined' && window.bootstrap.Modal
+            ? window.bootstrap.Modal.getInstance(modal)
+            : null;
+        if (instance) instance.hide();
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.removeAttribute('aria-modal');
+        modal.style.display = 'none';
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) { backdrop.remove(); });
+        document.body.classList.remove('modal-open');
+        document.body.style.paddingRight = '0px';
+        document.body.style.overflow = '';
+    };
+
+    window.openBootstrapModal = function (modal) {
+        if (!modal || typeof window.bootstrap === 'undefined' || !window.bootstrap.Modal) return false;
+        document.querySelectorAll('.modal.show').forEach(function (openModal) {
+            if (openModal === modal) return;
+            var openInstance = window.bootstrap.Modal.getInstance(openModal);
+            if (openInstance) openInstance.hide();
+            openModal.classList.remove('show');
+            openModal.setAttribute('aria-hidden', 'true');
+        });
+        var instance = window.bootstrap.Modal.getOrCreateInstance(modal);
+        if (instance._scrollBar) {
+            instance._scrollBar.hide = function () {};
+            instance._scrollBar.reset = function () {};
+        }
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+            backdrop.remove();
+        });
+        document.body.classList.remove('modal-open');
+        document.body.style.paddingRight = '0px';
+        instance.show();
+        return true;
+    };
+
     // Logout confirmation
     var logoutModal = document.getElementById('logout-confirm-modal');
     var logoutForm = document.getElementById('logout-confirm-form');
@@ -194,30 +233,19 @@
 
             closeDropdowns();
             logoutForm.action = form.action;
-            logoutModal.classList.add('open');
-            document.body.style.overflow = 'hidden';
+            if (!window.openBootstrapModal || !window.openBootstrapModal(logoutModal)) {
+                logoutModal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
         });
     });
 
     // Modal
     function openModal(modal) {
         if (!modal) return;
-        if (!window.__modalScrollState) {
-            var side = document.getElementById('side');
-            window.__modalScrollState = {
-                x: window.scrollX,
-                y: window.scrollY,
-                sideTop: side ? side.scrollTop : 0,
-                paddingRight: document.body.style.paddingRight
-            };
+        if (modal.classList.contains('modal')) {
+            if (window.openBootstrapModal(modal)) return;
         }
-        var scrollbarGap = window.innerWidth - document.documentElement.clientWidth;
-        if (scrollbarGap > 0) document.body.style.paddingRight = scrollbarGap + 'px';
-        document.body.style.position = 'fixed';
-        document.body.style.left = '0';
-        document.body.style.right = '0';
-        document.body.style.width = '100%';
-        document.body.style.top = '-' + (window.__modalScrollState.y || 0) + 'px';
         document.body.style.overflow = 'hidden';
         document.querySelectorAll('.ov.open').forEach(function (openModal) {
             openModal.classList.remove('open');
@@ -227,6 +255,15 @@
     }
 
     window.openAppModal = openModal;
+
+    document.addEventListener('shown.bs.modal', function () {
+        document.body.style.paddingRight = '0px';
+    });
+
+    document.addEventListener('hidden.bs.modal', function () {
+        document.body.style.paddingRight = '0px';
+        if (!document.querySelector('.ov.open')) document.body.style.overflow = '';
+    });
 
     document.addEventListener('pointerdown', function (event) {
         var trigger = event.target.closest('[data-open], [data-detail], [data-edit], [data-delete]');
@@ -244,28 +281,8 @@
         modal.classList.remove('open');
         var remainingModal = document.querySelector('.ov.open');
         if (remainingModal) return;
-        document.body.style.position = '';
-        document.body.style.left = '';
-        document.body.style.right = '';
-        document.body.style.width = '';
-        document.body.style.top = '';
         document.body.style.overflow = '';
-        var state = window.__modalScrollState;
-        if (state) {
-            document.body.style.paddingRight = state.paddingRight;
-            var html = document.documentElement;
-            var previousScrollBehavior = html.style.scrollBehavior;
-            html.style.scrollBehavior = 'auto';
-            window.scrollTo({ left: state.x, top: state.y, behavior: 'auto' });
-            var side = document.getElementById('side');
-            if (side) side.scrollTop = state.sideTop;
-            requestAnimationFrame(function () {
-                window.scrollTo({ left: state.x, top: state.y, behavior: 'auto' });
-                if (side) side.scrollTop = state.sideTop;
-                html.style.scrollBehavior = previousScrollBehavior;
-            });
-            window.__modalScrollState = null;
-        }
+        document.body.style.paddingRight = '0px';
     }
 
     document.querySelectorAll('[data-open]').forEach(function (button) {
@@ -285,8 +302,22 @@
         });
     });
 
+    document.addEventListener('click', function (event) {
+        if (event.target && event.target.classList.contains('modal-backdrop')) {
+            var openModal = document.querySelector('.modal.show');
+            if (openModal) window.closeBootstrapModal(openModal);
+        }
+    });
+
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return;
+        var bootstrapModal = document.querySelector('.modal.show');
+        if (bootstrapModal && typeof window.bootstrap !== 'undefined' && window.bootstrap.Modal) {
+            var instance = window.bootstrap.Modal.getInstance(bootstrapModal);
+            if (instance) instance.hide();
+            window.closeBootstrapModal(bootstrapModal);
+            return;
+        }
         var modal = document.querySelector('.ov.open');
         if (modal) closeModal(modal);
         else if (app) app.classList.remove('open');

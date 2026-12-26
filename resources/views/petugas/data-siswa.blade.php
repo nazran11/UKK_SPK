@@ -7,12 +7,13 @@
   <div class="ph"><div><h1>Data siswa</h1><p>Kelola data siswa dan akun role siswa.</p></div><button class="btn" type="button" data-open="m-siswa-add"><svg class="i"><use href="#i-plus"/></svg>Tambah siswa</button></div>
   <div class="master-kpi"><div class="card k"><span>Total siswa</span><b data-master-count="{{ $siswa->total() }}">{{ $siswa->total() }}</b><em>Data siswa terdaftar</em></div><div class="card k"><span>Akun terhubung</span><b data-master-count="{{ $siswa->where('id_user','!=',null)->count() }}">{{ $siswa->where('id_user','!=',null)->count() }}</b><em>Relasi ke users</em></div></div>
   <div class="card master-data-card">
-    <form class="master-filter-form" method="GET" action="{{ route('petugas.data-siswa.index') }}" data-filter-form>
-      <div class="search-field"><input class="in" type="search" name="q" value="{{ request('q') }}" placeholder="Cari NIS, nama, atau kelas"></div>
-      <select class="in" name="kelas" aria-label="Filter kelas"><option value="">Semua kelas</option>@foreach($kelas as $item)<option value="{{ $item }}" @selected(request('kelas') === $item)>Kelas {{ $item }}</option>@endforeach</select>
-      <select class="in" name="sort" aria-label="Urutkan siswa"><option value="name_asc" @selected(request('sort','name_asc')==='name_asc')>Nama A-Z</option><option value="name_desc" @selected(request('sort')==='name_desc')>Nama Z-A</option><option value="nis_asc" @selected(request('sort')==='nis_asc')>NIS terkecil</option><option value="nis_desc" @selected(request('sort')==='nis_desc')>NIS terbesar</option></select>
-      <button class="btn out" type="button" data-master-reset="{{ route('petugas.data-siswa.index') }}">Reset</button>
+    <form class="master-filter-form" method="GET" action="{{ route('petugas.data-siswa.index') }}" data-filter-form data-live-table-form data-live-results="[data-petugas-student-results]">
+      <div class="search-field"><label class="form-label" for="petugas-siswa-search">Pencarian siswa</label><input class="in form-control" id="petugas-siswa-search" type="search" name="q" value="{{ request('q') }}" placeholder="Cari NIS, nama, atau kelas"></div>
+      <div class="field"><label class="form-label" for="petugas-siswa-kelas">Filter berdasarkan kelas</label><select class="in form-select" id="petugas-siswa-kelas" name="kelas" aria-label="Filter kelas"><option value="">Semua kelas</option>@foreach($kelas as $item)<option value="{{ $item }}" @selected(request('kelas') === $item)>Kelas {{ $item }}</option>@endforeach</select></div>
+      <div class="field"><label class="form-label" for="petugas-siswa-sort">Urutkan berdasarkan</label><select class="in form-select" id="petugas-siswa-sort" name="sort" aria-label="Urutkan siswa"><option value="name_asc" @selected(request('sort','name_asc')==='name_asc')>Nama A-Z</option><option value="name_desc" @selected(request('sort')==='name_desc')>Nama Z-A</option><option value="nis_asc" @selected(request('sort')==='nis_asc')>NIS terkecil</option><option value="nis_desc" @selected(request('sort')==='nis_desc')>NIS terbesar</option></select></div>
+      <div class="field master-filter-reset"><label class="form-label" aria-hidden="true">&nbsp;</label><button class="btn btn-outline-secondary out" type="button" data-master-reset="{{ route('petugas.data-siswa.index') }}">Reset</button></div>
     </form>
+    <div data-petugas-student-results>
     <p class="master-filter-summary">Menampilkan {{ $siswa->count() }} dari {{ $siswa->total() }} siswa</p>
     <div class="tw"><table><thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Telepon</th><th>Email</th><th style="width:116px"></th></tr></thead><tbody>
       @forelse($siswa as $i => $row)
@@ -24,6 +25,7 @@
       @empty<tr><td colspan="7"><div class="empty"><b>Belum ada siswa</b>Tambahkan data siswa untuk memulai.</div></td></tr>@endforelse
     </tbody></table></div>
     @if($siswa->hasPages())<div class="master-pagination">{{ $siswa->withQueryString()->links() }}</div>@endif
+    </div>
   </div>
 </div>
 @endsection

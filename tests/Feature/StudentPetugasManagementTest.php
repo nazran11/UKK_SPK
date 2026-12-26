@@ -37,6 +37,17 @@ class StudentPetugasManagementTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('log_activities', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->text('subject');
+            $table->text('url')->nullable();
+            $table->string('method', 20)->nullable();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('agent')->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('siswa', function (Blueprint $table) {
             $table->string('nis', 30)->primary();
             $table->string('nama');
@@ -107,6 +118,52 @@ class StudentPetugasManagementTest extends TestCase
                 'sampai' => '2026-12-01',
             ]))
             ->assertSessionHasErrors(['sampai']);
+    }
+
+    public function test_admin_cannot_deactivate_current_account(): void
+    {
+        $admin = User::create([
+            'nama' => 'Admin Uji',
+            'username' => 'admin-uji',
+            'email' => 'admin-uji@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.data-pengguna.status', $admin), ['status' => 'nonaktif'])
+            ->assertStatus(422)
+            ->assertJson(['ok' => false]);
+
+        $this->assertSame('aktif', $admin->fresh()->status);
+    }
+
+    public function test_last_active_admin_cannot_be_deactivated(): void
+    {
+        $actor = User::create([
+            'nama' => 'Admin Lama',
+            'username' => 'admin-lama',
+            'email' => 'admin-lama@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'admin',
+            'status' => 'nonaktif',
+        ]);
+        $lastAdmin = User::create([
+            'nama' => 'Admin Terakhir',
+            'username' => 'admin-terakhir',
+            'email' => 'admin-terakhir@example.test',
+            'password' => Hash::make('Password123'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($actor)
+            ->patchJson(route('admin.data-pengguna.status', $lastAdmin), ['status' => 'nonaktif'])
+            ->assertStatus(422)
+            ->assertJson(['ok' => false]);
+
+        $this->assertSame('aktif', $lastAdmin->fresh()->status);
     }
 
     public function test_duplicate_nis_and_email_are_rejected(): void

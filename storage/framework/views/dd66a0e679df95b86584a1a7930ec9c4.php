@@ -8,8 +8,10 @@
   <meta http-equiv="Pragma" content="no-cache">
   <title><?php echo $__env->yieldContent('title'); ?> | Pengaduan Sarana</title>
   <link rel="icon" href="<?php echo e(asset('images/smk-ti.png')); ?>">
+  <link rel="stylesheet" href="<?php echo e(asset('css/bootstrap.min.css')); ?>">
   <link rel="stylesheet" href="<?php echo e(asset('css/aplikasi.css')); ?>">
   <link rel="stylesheet" href="<?php echo e(asset('css/autentikasi.css')); ?>">
+  <link rel="stylesheet" href="<?php echo e(asset('css/bootstrap-aplikasi.css')); ?>">
 </head>
 
 <body class="auth-layout">
@@ -72,6 +74,7 @@
       </div>
     <?php endif; ?>
   </div>
+  <script src="<?php echo e(asset('js/bootstrap.bundle.min.js')); ?>"></script>
   <script src="<?php echo e(asset('js/aplikasi.js')); ?>"></script>
 </body>
 

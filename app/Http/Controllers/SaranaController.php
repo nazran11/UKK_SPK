@@ -17,10 +17,12 @@ class SaranaController extends Controller
         $sarana = Sarana::with(['kategori', 'lokasi'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $keyword = trim($request->q);
-                $query->where('kode_sarana', 'like', "%{$keyword}%")
-                    ->orWhere('nama_sarana', 'like', "%{$keyword}%")
-                    ->orWhereHas('kategori', fn ($kategori) => $kategori->where('ket_kategori', 'like', "%{$keyword}%"))
-                    ->orWhereHas('lokasi', fn ($lokasi) => $lokasi->where('nama_lokasi', 'like', "%{$keyword}%"));
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('kode_sarana', 'like', "%{$keyword}%")
+                        ->orWhere('nama_sarana', 'like', "%{$keyword}%")
+                        ->orWhereHas('kategori', fn ($kategori) => $kategori->where('ket_kategori', 'like', "%{$keyword}%"))
+                        ->orWhereHas('lokasi', fn ($lokasi) => $lokasi->where('nama_lokasi', 'like', "%{$keyword}%"));
+                });
             })
             ->when($request->filled('kategori'), fn ($query) => $query->where('idkategori', $request->kategori))
             ->when($request->filled('lokasi'), fn ($query) => $query->where('id_lokasi', $request->lokasi))

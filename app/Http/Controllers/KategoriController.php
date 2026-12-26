@@ -14,9 +14,11 @@ class KategoriController extends Controller
         $kategori = Kategori::withCount('sarana')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $keyword = trim($request->q);
-                $query->where('kode_kategori', 'like', "%{$keyword}%")
-                    ->orWhere('ket_kategori', 'like', "%{$keyword}%")
-                    ->orWhere('deskripsi', 'like', "%{$keyword}%");
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('kode_kategori', 'like', "%{$keyword}%")
+                        ->orWhere('ket_kategori', 'like', "%{$keyword}%")
+                        ->orWhere('deskripsi', 'like', "%{$keyword}%");
+                });
             })
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status));
 

@@ -8,8 +8,10 @@
   <meta http-equiv="Pragma" content="no-cache">
   <title>@yield('title') | Pengaduan Sarana</title>
   <link rel="icon" href="{{ asset('images/smk-ti.png') }}">
+  <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ asset('css/aplikasi.css') }}">
   <link rel="stylesheet" href="{{ asset('css/autentikasi.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/bootstrap-aplikasi.css') }}">
 </head>
 
 <body class="auth-layout">
@@ -72,6 +74,7 @@
       </div>
     @endif
   </div>
+  <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/aplikasi.js') }}"></script>
 </body>
 

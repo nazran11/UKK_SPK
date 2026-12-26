@@ -6,8 +6,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
   <title><?php echo $__env->yieldContent('title'); ?> | Pengaduan Sarana SMK TI Pembangunan Cimahi</title>
+  <link rel="stylesheet" href="<?php echo e(asset('css/bootstrap.min.css')); ?>">
   <link rel="stylesheet" href="<?php echo e(asset('css/aplikasi.css')); ?>">
   <link rel="stylesheet" href="<?php echo e(asset('css/pengelolaan-gambar.css')); ?>">
+  <link rel="stylesheet" href="<?php echo e(asset('css/bootstrap-aplikasi.css')); ?>">
   <link rel="icon" href="<?php echo e(asset('images/smk-ti.png')); ?>">
 
   <?php echo $__env->yieldPushContent('styles'); ?>
@@ -47,18 +49,16 @@
       <main class="main pg" id="main"><?php echo $__env->yieldContent('content'); ?></main>
     </div>
   </div>
-  <div class="ov logout-modal" id="logout-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title">
-    <div class="md">
-      <div class="logout-modal-icon"><svg class="i"><use href="#i-out" /></svg></div>
-      <h3 id="logout-confirm-title">Konfirmasi Logout</h3>
-      <p>Apakah Anda yakin ingin keluar dari akun sekarang?</p>
-      <form id="logout-confirm-form" method="POST">
-        <?php echo csrf_field(); ?>
-        <div class="ac">
-          <button type="button" class="btn out" data-close>Batal</button>
-          <button type="submit" class="btn danger">Ya, Logout</button>
-        </div>
-      </form>
+  <div class="modal fade logout-modal" id="logout-confirm-modal" tabindex="-1" aria-labelledby="logout-confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="logout-confirm-title">Konfirmasi Logout</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <form id="logout-confirm-form" method="POST">
+          <?php echo csrf_field(); ?>
+          <div class="modal-body"><div class="logout-modal-icon mb-2"><svg class="i"><use href="#i-out" /></svg></div><p class="mb-0">Apakah Anda yakin ingin keluar dari akun sekarang?</p></div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary out" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-danger danger">Ya, Logout</button></div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -89,6 +89,7 @@
     <?php endif; ?>
   </div>
   <?php echo $__env->yieldPushContent('modals'); ?>
+  <script src="<?php echo e(asset('js/bootstrap.bundle.min.js')); ?>"></script>
   <script src="<?php echo e(asset('js/aplikasi.js')); ?>"></script>
   <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>

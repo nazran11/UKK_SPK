@@ -62,6 +62,8 @@ Route::middleware(['auth', CheckRole::class . ':admin'])
         Route::resource('data-pengguna', UserController::class)
             ->parameters(['data-pengguna' => 'pengguna'])
             ->except(['show']);
+        Route::patch('/data-pengguna/{pengguna}/status', [UserController::class, 'toggleStatus'])
+            ->name('data-pengguna.status');
 
         Route::resource('data-siswa', SiswaController::class)
             ->parameters(['data-siswa' => 'siswa'])

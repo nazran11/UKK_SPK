@@ -14,10 +14,12 @@ class LokasiController extends Controller
         $lokasi = Lokasi::with('parent')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $keyword = trim($request->q);
-                $query->where('kode_lokasi', 'like', "%{$keyword}%")
-                    ->orWhere('nama_lokasi', 'like', "%{$keyword}%")
-                    ->orWhere('keterangan', 'like', "%{$keyword}%")
-                    ->orWhereHas('parent', fn ($parent) => $parent->where('nama_lokasi', 'like', "%{$keyword}%"));
+                $query->where(function ($search) use ($keyword) {
+                    $search->where('kode_lokasi', 'like', "%{$keyword}%")
+                        ->orWhere('nama_lokasi', 'like', "%{$keyword}%")
+                        ->orWhere('keterangan', 'like', "%{$keyword}%")
+                        ->orWhereHas('parent', fn ($parent) => $parent->where('nama_lokasi', 'like', "%{$keyword}%"));
+                });
             })
             ->when($request->filled('jenis'), fn ($query) => $query->where('jenis_lokasi', $request->jenis))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status));
