@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Edit Kategori')@section('role','admin')@section('role_label','Admin')@section('crumb','Data Master / Edit Kategori')@section('name','Admin Sekolah')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/utama.css') }}">@endpush
+@section('content')
+<div class="master-page"><div class="ph"><div><h1>Edit kategori</h1><p>Perbarui data kategori sarana.</p></div><a class="btn out" href="{{ route('admin.kategori-sarana.index') }}">Kembali</a></div><div class="card master-edit-card"><form action="{{ route('admin.kategori-sarana.update',$kategori) }}" method="POST">@csrf @method('PUT')
+<div class="field"><label>Kode kategori</label><input class="in" name="kode_kategori" value="{{ old('kode_kategori',$kategori->kode_kategori) }}"></div><div class="field"><label>Nama kategori</label><input class="in" name="ket_kategori" value="{{ old('ket_kategori',$kategori->ket_kategori) }}" required></div><div class="field"><label>Deskripsi</label><textarea class="in" name="deskripsi" rows="3">{{ old('deskripsi',$kategori->deskripsi) }}</textarea></div><div class="field"><label>Status</label><select class="in" name="status"><option value="aktif" @selected(old('status',$kategori->status)==='aktif')>Aktif</option><option value="nonaktif" @selected(old('status',$kategori->status)==='nonaktif')>Nonaktif</option></select></div><div class="ac"><a class="btn out" href="{{ route('admin.kategori-sarana.index') }}">Batal</a><button class="btn" type="submit">Simpan perubahan</button></div></form></div></div>
+@endsection

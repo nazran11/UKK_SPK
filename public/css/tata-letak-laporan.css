@@ -1,0 +1,105 @@
+.report-export-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+.report-export-btn {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 7px;
+    background: var(--sf);
+    color: var(--tx);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+.report-export-btn:hover { background: var(--tint); border-color: var(--acc); }
+.report-export-btn .i { width: 16px; height: 16px; }
+.report-filter.report-filter-clean {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+.report-filter.report-filter-clean > .fg,
+.report-filter.report-filter-clean > .report-search,
+.report-filter.report-filter-clean > .report-location,
+.report-filter.report-filter-clean > .report-dates,
+.report-filter.report-filter-clean > .report-selects,
+.report-filter.report-filter-clean > .mf,
+.report-filter.report-filter-clean > .report-dates + .mf {
+    min-width: 0;
+}
+.report-filter.report-filter-clean label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
+.report-filter.report-filter-clean .in { width: 100%; }
+.report-filter.report-filter-clean .report-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.report-filter.report-filter-clean .report-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.report-filter.report-filter-clean .mf {
+    width: auto;
+    max-width: none;
+    height: 40px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+    justify-self: end;
+    justify-content: flex-end;
+    padding: 0;
+}
+.report-filter.report-filter-clean .mf .btn { flex: none; white-space: nowrap; }
+.report-filter-index > .report-search { grid-column: span 3; }
+.report-filter-index > .fg { grid-column: span 2; }
+.report-filter-index > .report-location { grid-column: span 2; }
+.report-filter-index > .report-dates { grid-column: span 3; }
+.report-filter-index > .mf {
+    grid-column: 1 / -1;
+    width: auto;
+    max-width: none;
+    justify-self: start;
+    justify-content: flex-start;
+    align-items: center;
+}
+@media (min-width: 900px) {
+    .report-filter-index {
+        grid-template-columns: minmax(220px, 1.25fr) 128px 128px minmax(210px, 1fr) 218px 112px;
+    }
+    .report-filter-index > .mf {
+        width: auto;
+        max-width: none;
+        justify-self: start;
+        justify-content: flex-start;
+    }
+}
+.report-filter-index > .fg:has(select[name="per_page"]){ grid-column: span 2; }
+.report-filter.summary-report-filter > .report-dates { grid-column: span 5; }
+.report-filter.summary-report-filter > .report-selects { grid-column: span 5; }
+.report-filter.summary-report-filter > .fg { grid-column: span 2; }
+.report-filter.summary-report-filter > .mf { grid-column: span 12; }
+.report-table-card .tw { width: 100%; max-width: 100%; overflow-x: auto; }
+.report-table-card table { margin: 0; }
+.report-table-card th, .report-table-card td { vertical-align: middle; }
+.report-page .master-filter-summary { margin: 0 0 10px; }
+.report-page .master-pagination { margin-top: 12px; }
+@media(max-width:899px){
+    .report-filter.report-filter-clean { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .report-filter-index > *, .report-filter.summary-report-filter > * { grid-column: 1/-1 !important; }
+    .report-filter.report-filter-clean .mf { justify-content: stretch; }
+    .report-filter.report-filter-clean .mf .btn { flex: 1; }
+}
+@media(max-width:560px){
+    .report-export-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .report-export-btn { width: 100%; padding-inline: 8px; }
+    .report-filter.report-filter-clean { grid-template-columns: 1fr; }
+    .report-filter.report-filter-clean .report-dates,
+    .report-filter.report-filter-clean .report-selects { grid-template-columns: 1fr; }
+    .report-filter.report-filter-clean .mf { display: grid; grid-template-columns: 1fr; }
+    .report-filter.report-filter-clean .mf .btn { width: 100%; }
+}

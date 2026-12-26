@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title','Edit Petugas')@section('role','admin')@section('role_label','Admin')@section('crumb','Data Master / Edit Petugas')@section('name','Admin Sekolah')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/utama.css') }}">@endpush
+@section('content')
+<div class="master-page"><div class="ph"><div><h1>Edit petugas</h1><p>Perbarui profil petugas dan akun relasinya.</p></div><a class="btn out" href="{{ route('admin.data-petugas.index') }}">Kembali</a></div>
+<div class="card master-edit-card"><form action="{{ route('admin.data-petugas.update',$petugas) }}" method="POST">@csrf @method('PUT')
+<div class="field"><label>Nama</label><input class="in" name="nama" value="{{ old('nama',$petugas->nama) }}" required></div><div class="field"><label>Username</label><input class="in" name="username" value="{{ old('username',$petugas->username) }}" required></div><div class="field"><label>Email</label><input class="in" name="email" type="email" value="{{ old('email',optional($petugas->user)->email) }}" required></div><div class="field"><label>Password baru</label><input class="in" name="password" type="password" minlength="8" placeholder="Kosongkan jika tidak ingin mengubah"></div><div class="field"><label>Telepon</label><input class="in" name="telepon" value="{{ old('telepon',$petugas->telepon) }}"></div><div class="field"><label>Jabatan/Hak</label><input class="in" name="hak" value="{{ old('hak',$petugas->hak) }}"></div><div class="field"><label>Status</label><select class="in" name="status"><option value="aktif" @selected(old('status',$petugas->status)==='aktif')>Aktif</option><option value="nonaktif" @selected(old('status',$petugas->status)==='nonaktif')>Nonaktif</option></select></div>
+<div class="ac"><a class="btn out" href="{{ route('admin.data-petugas.index') }}">Batal</a><button class="btn" type="submit">Simpan perubahan</button></div></form></div></div>
+@endsection

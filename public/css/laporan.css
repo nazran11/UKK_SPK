@@ -1,0 +1,456 @@
+/* =========================================================
+   SURAT LAPORAN - Pengaduan Sarana Sekolah (tema biru, siap cetak A4)
+   1 Warna  2 Dasar  3 Bilah alat  4 Kertas  5 Kop surat
+   6 Isi surat  7 Tabel  8 Tanda tangan  9 Cetak  10 Layar kecil
+   ========================================================= */
+
+/* 1. WARNA (ubah di sini untuk mengganti tema) */
+:root {
+    --biru: #1b3f7a;
+    --biru-2: #2f67b8;
+    --biru-muda: #eaf1fa;
+    --garis: #c9d6ea;
+    --teks: #1d2733;
+    --muted: #5b6b7f;
+    --hijau: #1e7a4d;
+    --merah: #b03a2e;
+    --sans: "Segoe UI", Arial, Helvetica, sans-serif;
+    --serif: "Times New Roman", Times, serif;
+}
+
+/* 2. DASAR */
+* {
+    box-sizing: border-box;
+}
+body.surat-page {
+    margin: 0;
+    background: #e5ebf4;
+    color: var(--teks);
+    font: 12pt/1.55 var(--serif);
+}
+h1,
+h2,
+p,
+table {
+    margin: 0;
+}
+img {
+    display: block;
+    max-width: 100%;
+}
+.c {
+    text-align: center;
+}
+.nowrap {
+    white-space: nowrap;
+}
+.muted {
+    color: var(--muted);
+}
+
+/* 3. BILAH ALAT (hanya tampil di layar) */
+.toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 12px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--garis);
+    font-family: var(--sans);
+    font-size: 14px;
+}
+.toolbar-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.toolbar label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.toolbar input,
+.toolbar select {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--garis);
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    color: var(--teks);
+}
+.toolbar input:focus,
+.toolbar select:focus {
+    outline: 0;
+    border-color: var(--biru-2);
+    box-shadow: 0 0 0 3px rgba(47, 103, 184, 0.18);
+}
+.toolbar-actions {
+    display: flex;
+    gap: 8px;
+}
+.btn {
+    min-height: 40px;
+    padding: 0 20px;
+    border: 1px solid var(--biru);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--biru);
+    font: 600 14px var(--sans);
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        color 0.2s;
+}
+.btn:hover {
+    background: var(--biru-muda);
+}
+.btn-solid {
+    background: var(--biru);
+    color: #fff;
+}
+.btn-solid:hover {
+    background: #142f5c;
+}
+
+/* 4. KERTAS A4 */
+.sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 24px auto;
+    padding: 16mm 20mm 20mm;
+    background: #fff;
+    box-shadow: 0 10px 30px -12px rgba(27, 63, 122, 0.35);
+}
+
+/* 5. KOP SURAT */
+.kop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--biru);
+}
+.kop::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 1px;
+    background: var(--biru);
+}
+.kop-logo {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+}
+.kop-teks {
+    text-align: center;
+}
+.kop-induk {
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--biru-2);
+}
+.kop-teks h1 {
+    margin: 2px 0 4px;
+    font-size: 21pt;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--biru);
+}
+.kop-info {
+    font: 9.5pt/1.4 var(--sans);
+    color: var(--muted);
+}
+
+/* 6. ISI SURAT */
+.meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 26px;
+}
+.meta table {
+    border-collapse: collapse;
+}
+.meta td {
+    padding: 1px 6px 1px 0;
+    vertical-align: top;
+}
+.meta td:nth-child(2) {
+    padding-right: 8px;
+}
+.meta-tanggal {
+    white-space: nowrap;
+}
+.tujuan {
+    margin-top: 18px;
+}
+.isi {
+    margin-top: 16px;
+    text-align: justify;
+}
+.isi > p {
+    margin-top: 10px;
+}
+.isi h2 {
+    margin: 20px 0 8px;
+    font: 700 11.5pt var(--sans);
+    letter-spacing: 0.02em;
+    color: var(--biru);
+}
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    font-family: var(--sans);
+    text-align: center;
+}
+.stat {
+    padding: 8px 10px;
+    border: 1px solid var(--garis);
+    border-top: 3px solid var(--biru);
+    background: var(--biru-muda);
+}
+.stat b {
+    display: block;
+    font-size: 20pt;
+    line-height: 1.2;
+    color: var(--biru);
+}
+.stat small {
+    font-size: 9pt;
+    color: var(--muted);
+}
+.progres {
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--biru-muda);
+    border: 1px solid var(--garis);
+}
+.progres i {
+    display: block;
+    height: 100%;
+    background: var(--biru-2);
+}
+.catatan {
+    margin-top: 8px !important;
+    font: 10pt/1.5 var(--sans);
+    color: var(--muted);
+}
+.catatan b {
+    color: var(--biru);
+}
+
+/* 7. TABEL */
+.tabel {
+    width: 100%;
+    border-collapse: collapse;
+    font: 9.5pt/1.4 var(--sans);
+    text-align: left;
+}
+.tabel th {
+    padding: 6px 7px;
+    border: 1px solid var(--biru);
+    background: var(--biru);
+    color: #fff;
+    font-size: 9pt;
+    font-weight: 600;
+}
+.tabel td {
+    padding: 6px 7px;
+    border: 1px solid var(--garis);
+    vertical-align: top;
+}
+.tabel tbody tr:nth-child(even) {
+    background: #f6f9fd;
+}
+.tabel thead {
+    display: table-header-group;
+}
+.tabel tr {
+    break-inside: avoid;
+}
+.tabel small {
+    display: block;
+    margin-top: 1px;
+    font-size: 8.5pt;
+    color: var(--muted);
+}
+.tabel .kosong {
+    padding: 16px;
+    text-align: center;
+    color: var(--muted);
+}
+.tabel-rekap {
+    margin-bottom: 6px;
+}
+.st {
+    display: inline-block;
+    padding: 1px 9px;
+    border: 1px solid;
+    border-radius: 99px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.st-baru {
+    color: var(--merah);
+    background: #fbeae8;
+}
+.st-proses {
+    color: var(--biru);
+    background: var(--biru-muda);
+}
+.st-selesai {
+    color: var(--hijau);
+    background: #e3f3eb;
+}
+.lampiran-head {
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+    border-bottom: 2px solid var(--biru);
+}
+.lampiran-head h2 {
+    font: 700 14pt var(--sans);
+    letter-spacing: 0.12em;
+    color: var(--biru);
+}
+.lampiran-head p {
+    font: 10.5pt var(--sans);
+}
+.total-baris {
+    margin-top: 10px;
+    font: 10pt var(--sans);
+    text-align: right;
+}
+
+/* 8. TANDA TANGAN */
+.ttd {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 30px;
+    text-align: center;
+    break-inside: avoid;
+}
+.ttd .ruang {
+    height: 72px;
+}
+.ttd .nama {
+    font-weight: 700;
+    text-decoration: underline;
+}
+.ttd .nip {
+    font-size: 10.5pt;
+}
+
+/* 9. CETAK */
+.cetak-info {
+    display: none;
+}
+@page {
+    size: A4;
+    margin: 16mm 18mm 18mm;
+    @bottom-right {
+        content: "Halaman " counter(page) " dari " counter(pages);
+        font:
+            8.5pt Arial,
+            sans-serif;
+        color: #5b6b7f;
+    }
+}
+@media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body.surat-page {
+        background: #fff;
+        font-size: 11.5pt;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .sheet {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+    .sheet + .sheet {
+        break-before: page;
+    }
+    .cetak-info {
+        position: fixed;
+        left: 0;
+        bottom: -11mm;
+        display: block;
+        font:
+            8pt Arial,
+            sans-serif;
+        color: #5b6b7f;
+    }
+}
+
+/* 10. LAYAR KECIL (hanya pratinjau, bukan cetak) */
+@media screen and (max-width: 900px) {
+    .sheet {
+        width: auto;
+        min-height: 0;
+        margin: 12px;
+        padding: 20px 16px;
+    }
+    .kop {
+        grid-template-columns: 64px 1fr;
+    }
+    .kop-spacer {
+        display: none;
+    }
+    .kop-logo {
+        width: 60px;
+        height: 60px;
+    }
+    .kop-teks h1 {
+        font-size: 15pt;
+    }
+    .meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .ttd {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .sheet.lampiran {
+        overflow-x: auto;
+    }
+    .sheet.lampiran .tabel {
+        min-width: 640px;
+    }
+    .toolbar {
+        padding: 12px 16px;
+    }
+}
